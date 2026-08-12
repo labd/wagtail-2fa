@@ -186,8 +186,9 @@ class DeviceDeleteView(OtpRequiredMixin, DeleteView):
         to delete other users' 2FA devices.
         """
         device = TOTPDevice.objects.get(**self.kwargs)
-        if device.user.pk == request.user.pk or utils.user_can_manage_other_users_devices(
-            request.user
+        if (
+            device.user.pk == request.user.pk
+            or utils.user_can_manage_other_users_devices(request.user)
         ):
             if not self.user_allowed(request.user):
                 return self.handle_no_permission(request)
