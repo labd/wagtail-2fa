@@ -1,0 +1,3 @@
+kind: Fixed
+body: Managing another user's 2FA devices checked a hardcoded `user.change_user` permission left over from the sandbox project, which never matched a real project's user model. It now checks the `change_user` permission of your `AUTH_USER_MODEL`.
+time: 2026-12-02T11:20:22.000000+08:00

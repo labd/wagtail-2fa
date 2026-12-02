@@ -1,0 +1,3 @@
+kind: Added
+body: A new `wagtailadmin.manage_2fa_devices` permission lets you give staff access to other users' 2FA devices without also giving them `change_user`. Set `WAGTAIL_2FA_MANAGE_DEVICES_PERMISSION` to check a different permission. The "Manage 2FA" button in the user listing now only appears for users who have that access.
+time: 2026-12-02T11:20:22.000000+08:00
