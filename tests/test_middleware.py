@@ -91,6 +91,30 @@ def test_adding_new_device_does_not_require_verification_when_user_has_no_device
         assert response is request
 
 
+def test_user_without_device_can_list_own_devices(rf, superuser):
+    request = rf.get(reverse("wagtail_2fa_device_list", args=[superuser.pk]))
+    request.user = superuser
+
+    middleware = VerifyUserMiddleware(lambda x: x)
+    with override_settings(WAGTAIL_2FA_REQUIRED=True):
+        response = middleware(request)
+
+    assert response is request
+
+
+def test_user_without_device_cannot_list_other_users_devices(rf, superuser, user):
+    TOTPDevice.objects.create(user=user, confirmed=True)
+    url = reverse("wagtail_2fa_device_list", args=[user.pk])
+    request = rf.get(url)
+    request.user = superuser
+
+    middleware = VerifyUserMiddleware(lambda x: x)
+    with override_settings(WAGTAIL_2FA_REQUIRED=True):
+        response = middleware(request)
+
+    assert response.url == f"{reverse('wagtail_2fa_device_new')}?next={url}"
+
+
 def test_unresolvable_path_does_not_raise(rf, superuser):
     # Paths outside the URLconf (e.g. Wagtail preview requests) must reach the
     # view instead of failing with Resolver404 inside the middleware.
