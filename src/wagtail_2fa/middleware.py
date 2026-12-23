@@ -76,18 +76,27 @@ class VerifyUserMiddleware(_OTPMiddleware):
 
         # Don't require verification for specified URL names
         try:
-            request_url_name = resolve(request.path_info).url_name
+            path_info = resolve(request.path_info)
         except Resolver404:
             return False
 
+        request_url_name = path_info.url_name
+
         if request_url_name in self._allowed_url_names:
             return False
+
+        user_id = path_info.kwargs.get("user_id")
 
         # If the user does not have a device, don't require verification
         # for the specified URL names
         if request_url_name in self._allowed_url_names_no_device:
             user_has_device = django_otp.user_has_device(user, confirmed=True)
+            # If the user does not have a device, they should
+            # not be able to access other users' devices
             if not user_has_device:
+                if request_url_name == "wagtail_2fa_device_list" and user_id:
+                    if int(user_id) != int(user.id):
+                        return True
                 return False
 
         # For all other cases require that the user is verified via otp
