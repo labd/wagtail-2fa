@@ -1,0 +1,3 @@
+kind: Security
+body: Users who have not set up a 2FA device can no longer view other users' device lists by changing the user ID in the URL. They are redirected to the device setup page instead.
+time: 2026-12-23T13:59:58.175865Z
